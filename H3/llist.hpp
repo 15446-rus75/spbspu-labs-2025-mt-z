@@ -2,9 +2,13 @@
 #define LLIST_HPP
 
 #include <limits>
+#include <vector>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <stdexcept>
+#include <type_traits>
 
 namespace abramov
 {
@@ -18,12 +22,15 @@ namespace abramov
   };
 
   template< class T >
+  concept Trivial = std::is_trivially_default_constructible_v< T > && std::is_trivially_copyable_v< T >;
+
+  template< Trivial T >
   struct LList
   {
     LList() noexcept;
     LList(const LList< T > &other);
+    LList(LList< T > &&other);
     LList< T > &operator=(const LList< T > &) = delete;
-    LList(LList< T > &&) = delete;
     LList< T > &operator=(LList< T > &&) = delete;
     ~LList() noexcept;
     void append(const T &data);
@@ -43,14 +50,14 @@ namespace abramov
     void linkNodes(uint32_t node1, uint32_t node2) noexcept;
   };
 
-  template< class T >
+  template< Trivial T >
   LList< T >::LList() noexcept:
     head(nullptr),
     tail(nullptr),
     size_(0)
   {}
 
-  template< class T >
+  template< Trivial T >
   LList< T >::LList(const LList< T > &other):
     LList()
   {
@@ -88,7 +95,18 @@ namespace abramov
     }
   }
 
-  template< class T >
+  template< Trivial T >
+  LList< T >::LList(LList< T > &&other):
+    head(other.head),
+    tail(other.tail),
+    size_(other.size_)
+  {
+    other.head = nullptr;
+    other.tail = nullptr;
+    other.size_ = 0;
+  }
+
+  template< Trivial T >
   void LList< T >::clear(Node< T > *node) noexcept
   {
     while (node)
@@ -99,13 +117,13 @@ namespace abramov
     }
   }
 
-  template< class T >
+  template< Trivial T >
   LList< T >::~LList() noexcept
   {
     clear(head);
   }
 
-  template< class T >
+  template< Trivial T >
   void LList< T >::append(const T &data)
   {
     if (!head)
@@ -121,7 +139,7 @@ namespace abramov
     ++size_;
   }
 
-  template< class T >
+  template< Trivial T >
   void LList< T >::erase() noexcept
   {
     if (!tail)
@@ -144,7 +162,7 @@ namespace abramov
     --size_;
   }
 
-  template< class T >
+  template< Trivial T >
   void LList< T >::link(const T &data1, const T &data2) noexcept
   {
     Node< T > *node1 = head;
@@ -176,13 +194,13 @@ namespace abramov
     node1->spec = node2;
   }
 
-  template< class T >
+  template< Trivial T >
   size_t LList< T >::size() const noexcept
   {
     return size_;
   }
 
-  template< class T >
+  template< Trivial T >
   void LList< T >::checkSpec() noexcept
   {
     Node< T > *node = head;
@@ -196,7 +214,7 @@ namespace abramov
     }
   }
 
-  template< class T >
+  template< Trivial T >
   uint32_t LList< T >::calcSpecNode(Node< T > *node) const noexcept
   {
     Node< T > *tmp = head;
@@ -213,7 +231,7 @@ namespace abramov
     return num;
   }
 
-  template< class T >
+  template< Trivial T >
   void LList< T >::linkNodes(uint32_t node1, uint32_t node2) noexcept
   {
     Node< T > *node = head;
@@ -244,10 +262,10 @@ namespace abramov
     n1->spec = n2;
   }
 
-  template< class T >
+  template< Trivial T >
   char *LList< T >::serialize() const
   {
-    const uint64_t buff_size = 8 + 8 + (sizeof(T) + 4) * size_;
+    const uint64_t buff_size = 2 * sizeof(uint64_t) + (sizeof(T) + sizeof(uint32_t)) * size_;
     char *buffer = new char[buff_size];
     memcpy(buffer, &buff_size, sizeof(uint64_t));
     uint64_t off = sizeof(uint64_t);
@@ -282,9 +300,57 @@ namespace abramov
     return buffer;
   }
 
-  template< class T >
+  template< Trivial T >
   LList< T > LList< T >::deserialize(const char *buffer)
   {
+    if (!buffer)
+    {
+      throw std::logic_error("Invalid buffer");
+    }
+
+    uint64_t buff_size = 0;
+    uint64_t sizeT = 0;
+    uint64_t off = 0;
+    memcpy(&buff_size, buffer, sizeof(uint64_t));
+    off += sizeof(uint64_t);
+    memcpy(&sizeT, buffer + off, sizeof(uint64_t));
+    off += sizeof(uint64_t);
+    if (buff_size < 16)
+    {
+      throw std::logic_error("Invalid buffer");
+    }
+    if (sizeT == 0 && buff_size == 16)
+    {
+      return LList();
+    }
+    if (sizeT == 0 && buff_size != 16)
+    {
+      throw std::logic_error("Invalid buffer");
+    }
+
+    LList< T > res{};
+    const uint32_t num_nodes = (buff_size - 2 * sizeof(uint64_t)) / (sizeT + sizeof(uint32_t));
+    std::vector< uint32_t > specs{};
+    specs.reserve(num_nodes);
+    for (uint32_t i = 0; i < num_nodes; ++i)
+    {
+      T data;
+      uint32_t num = 0;
+      memcpy(&data, buffer + off, sizeT);
+      off += sizeT;
+      memcpy(&num, buffer + off, sizeof(uint32_t));
+      off += sizeof(uint32_t);
+      res.append(data);
+      specs.push_back(num);
+    }
+    for (uint32_t i = 0; i < num_nodes; ++i)
+    {
+      if (specs[i] != std::numeric_limits< uint32_t >::max() && specs[i] < num_nodes)
+      {
+        res.linkNodes(i, specs[i]);
+      }
+    }
+    return res;
   }
 }
 
