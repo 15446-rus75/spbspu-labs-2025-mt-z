@@ -24,7 +24,7 @@ namespace abramov
 
   template< class T >
   concept Trivial = std::is_trivially_default_constructible_v< T > && std::is_trivially_copyable_v< T > && \
-    requires(T t, std::ostream &os) { { os << t } -> std::same_as< std::ostream& > };
+    requires(T t, std::ostream &os) { { os << t } -> std::same_as< std::ostream& >; };
 
   template< Trivial T >
   struct LList
@@ -367,6 +367,10 @@ namespace abramov
       if (node->spec)
       {
         out << ' ' << node->spec->data;
+      }
+      else
+      {
+        out << ' ' << '-';
       }
       out << '\n';
       node = node->next;

@@ -1,4 +1,7 @@
 #include "message.hpp"
+#include <cerrno>
+#include <cstdint>
+#include <cstring>
 #include <unistd.h>
 
 ssize_t abramov::sendMessage(int fd, const char *msgptr)
