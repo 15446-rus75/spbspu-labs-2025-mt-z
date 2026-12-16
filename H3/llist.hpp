@@ -3,10 +3,11 @@
 
 #include <limits>
 #include <vector>
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <concepts>
+#include <iostream>
 #include <stdexcept>
 #include <type_traits>
 
@@ -22,14 +23,15 @@ namespace abramov
   };
 
   template< class T >
-  concept Trivial = std::is_trivially_default_constructible_v< T > && std::is_trivially_copyable_v< T >;
+  concept Trivial = std::is_trivially_default_constructible_v< T > && std::is_trivially_copyable_v< T > && \
+    requires(T t, std::ostream &os) { { os << t } -> std::same_as< std::ostream& > };
 
   template< Trivial T >
   struct LList
   {
     LList() noexcept;
     LList(const LList< T > &other);
-    LList(LList< T > &&other);
+    LList(LList< T > &&other) noexcept;
     LList< T > &operator=(const LList< T > &) = delete;
     LList< T > &operator=(LList< T > &&) = delete;
     ~LList() noexcept;
@@ -39,6 +41,7 @@ namespace abramov
     size_t size() const noexcept;
     char *serialize() const;
     static LList< T > deserialize(const char *buffer);
+    std::ostream &print(std::ostream &out = std::cout) const noexcept;
   private:
     Node< T > *head;
     Node< T > *tail;
@@ -96,7 +99,7 @@ namespace abramov
   }
 
   template< Trivial T >
-  LList< T >::LList(LList< T > &&other):
+  LList< T >::LList(LList< T > &&other) noexcept:
     head(other.head),
     tail(other.tail),
     size_(other.size_)
@@ -351,6 +354,25 @@ namespace abramov
       }
     }
     return res;
+  }
+
+  template< Trivial T >
+  std::ostream &LList< T >::print(std::ostream &out) const noexcept
+  {
+    Node< T > *node = head;
+    size_t curr = 0;
+    while (node)
+    {
+      out << curr << ' ' << node->data;
+      if (node->spec)
+      {
+        out << ' ' << node->spec->data;
+      }
+      out << '\n';
+      node = node->next;
+      ++curr;
+    }
+    return out;
   }
 }
 
