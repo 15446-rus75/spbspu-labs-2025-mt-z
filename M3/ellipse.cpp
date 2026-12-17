@@ -17,22 +17,15 @@ std::ostream &abramov::Ellipse::show(std::ostream &out) const noexcept
 
 abramov::rectangle_t abramov::Ellipse::frame() const noexcept
 {
-  double x1 = x - r_x;
-  double y1 = y - r_y;
-  double x2 = x + r_x;
-  double y2 = y + r_y;
-  x1 = (x1 - x) * std::cos(angle) - (y1 - y) * std::sin(angle) + x1;
-  y1 = (x1 - x) * std::sin(angle) + (y1 - y) * std::cos(angle) + y1;
-  x2 = (x2 - x) * std::cos(angle) - (y2 - y) * std::sin(angle) + x2;
-  y1 = (x2 - x) * std::sin(angle) + (y2 - y) * std::cos(angle) + y2;
-  if (x1 < x2)
-  {
-    return rectangle_t{ x1, y1, x2, y2 };
-  }
-  else
-  {
-    return rectangle_t{ x2, y2, x1, y1 };
-  }
+  double c = std::cos(angle);
+  double s = std::sin(angle);
+  double dx = std::sqrt(r_x * r_x * c * c + r_y * r_y * s * s);
+  double dy = std::sqrt(r_x * r_x * s * s + r_y * r_y * c * c);
+  double x1 = x - dx;
+  double y1 = y - dy;
+  double x2 = x + dx;
+  double y2 = y + dy;
+  return rectangle_t{ x1, y1, x2, y2 };
 }
 
 void abramov::Ellipse::rotate(double rad) noexcept

@@ -9,4 +9,6 @@ void abramov::getCommands(CommandTable &table, ShapeCollection &shapes, SetColle
   table["showset"] = std::bind(showset, std::ref(sets), std::ref(in), std::ref(out));
   table["frame"] = std::bind(frame, std::ref(shapes), std::ref(in), std::ref(out));
   table["frameset"] = std::bind(frameset, std::ref(sets), std::ref(in), std::ref(out));
+  table["ellipse"] = std::bind(ellipse, std::ref(shapes), std::ref(in));
+  table["rotate"] = std::bind(rotate, std::ref(shapes), std::ref(in));
 }

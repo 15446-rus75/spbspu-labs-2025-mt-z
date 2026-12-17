@@ -13,6 +13,8 @@ namespace abramov
     double y2;
   };
 
+  std::ostream &operator<<(std::ostream &out, const rectangle_t &rect);
+
   struct Shape
   {
     virtual ~Shape() = default;

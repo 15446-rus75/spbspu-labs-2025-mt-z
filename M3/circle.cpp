@@ -8,7 +8,7 @@ abramov::Circle::Circle(double r, double x, double y):
 
 std::ostream &abramov::Circle::show(std::ostream &out) const noexcept
 {
-  out << r << ' ' << '(' << ' ' << x << ' ' << y << ' ' << ')';
+  out << r << ' ' << '(' << x << ' ' << y << ')';
   return out;
 }
 

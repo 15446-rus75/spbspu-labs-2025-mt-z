@@ -12,6 +12,8 @@ namespace abramov
   void showset(SetCollection &sets, std::istream &in = std::cin, std::ostream &out = std::cout);
   void frame(ShapeCollection &shapes, std::istream &in = std::cin, std::ostream &out = std::cout);
   void frameset(SetCollection &sets, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void ellipse(ShapeCollection &shapes, std::istream &in = std::cin);
+  void rotate(ShapeCollection &shapes, std::istream &in = std::cin);
 }
 
 #endif

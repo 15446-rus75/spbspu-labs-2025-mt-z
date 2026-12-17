@@ -1,5 +1,6 @@
 #include "ioutils.hpp"
 #include "circle.hpp"
+#include "ellipse.hpp"
 
 void abramov::circle(ShapeCollection &shapes, std::istream &in)
 {
@@ -9,7 +10,7 @@ void abramov::circle(ShapeCollection &shapes, std::istream &in)
   double x;
   double y;
   in >> r >> x >> y;
-  if (in)
+  if (!in)
   {
     throw std::logic_error("Invalid circle");
   }
@@ -110,4 +111,46 @@ void abramov::frameset(SetCollection &sets, std::istream &in, std::ostream &out)
   ShapeSet set = sets.getSet(name);
   rectangle_t rect = set.frameSet();
   out << rect << '\n';
+}
+
+void abramov::ellipse(ShapeCollection &shapes, std::istream &in)
+{
+  std::string name;
+  in >> name;
+  double r_x;
+  double r_y;
+  double x;
+  double y;
+  std::cin >> r_x >> r_y >> x >> y;
+  if (!in)
+  {
+    throw std::logic_error("Invalid ellipse");
+  }
+  Ellipse *el = new Ellipse(r_x, r_y, x, y);
+  try
+  {
+    shapes.addShape(name, el);
+  }
+  catch (...)
+  {
+    delete el;
+    throw;
+  }
+}
+
+void abramov::rotate(ShapeCollection &shapes, std::istream &in)
+{
+  std::string name;
+  double ksi;
+  in >> name >> ksi;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  Shape *shape = shapes.getShape(name);
+  if (!shape)
+  {
+    throw std::logic_error("There is no such shape");
+  }
+  shape->rotate(ksi);
 }
