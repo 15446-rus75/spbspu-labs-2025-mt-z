@@ -1,7 +1,33 @@
 #include "collection.hpp"
 #include <stdexcept>
 
-void abramov::Collection::addSet(const std::string &name, const ShapeSet &set)
+abramov::ShapeCollection::~ShapeCollection() noexcept
+{
+  for (auto it = shapes.begin(); it != shapes.end(); ++it)
+  {
+    delete it->second;
+  }
+}
+
+void abramov::ShapeCollection::addShape(const std::string &name, Shape *shape)
+{
+  if (!shapes.insert({ name, shape }).second)
+  {
+    throw std::logic_error("Can not add shape");
+  }
+}
+
+abramov::Shape *abramov::ShapeCollection::getShape(const std::string &name)
+{
+  auto it = shapes.find(name);
+  if (it == shapes.end())
+  {
+    return nullptr;
+  }
+  return it->second;
+}
+
+void abramov::SetCollection::addSet(const std::string &name, const ShapeSet &set)
 {
   if (!sets.insert({ name, set }).second)
   {
@@ -9,7 +35,7 @@ void abramov::Collection::addSet(const std::string &name, const ShapeSet &set)
   }
 }
 
-abramov::ShapeSet abramov::Collection::getSet(const std::string &name)
+abramov::ShapeSet abramov::SetCollection::getSet(const std::string &name)
 {
   auto it = sets.find(name);
   if (it == sets.end())

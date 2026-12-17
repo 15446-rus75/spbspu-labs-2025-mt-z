@@ -7,7 +7,16 @@
 
 namespace abramov
 {
-  struct Collection
+  struct ShapeCollection
+  {
+    void addShape(const std::string &name, Shape *shape);
+    Shape *getShape(const std::string &name);
+    ~ShapeCollection() noexcept;
+  private:
+    std::unordered_map< std::string, Shape* > shapes;
+  };
+
+  struct SetCollection
   {
     void addSet(const std::string &name, const ShapeSet &set);
     ShapeSet getSet(const std::string &name);

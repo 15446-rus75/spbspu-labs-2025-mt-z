@@ -15,6 +15,7 @@ namespace abramov
 
   struct Shape
   {
+    virtual ~Shape() = default;
     virtual std::ostream &show(std::ostream &out = std::cout) const noexcept = 0;
     virtual rectangle_t frame() const noexcept = 0;
     virtual void rotate(double rad) noexcept = 0;
