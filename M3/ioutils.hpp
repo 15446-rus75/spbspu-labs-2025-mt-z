@@ -1,0 +1,17 @@
+#ifndef IOUTILS_HPP
+#define IOUTILS_HPP
+
+#include <iostream>
+#include "collection.hpp"
+
+namespace abramov
+{
+  void circle(ShapeCollection &shapes, std::istream &in = std::cin);
+  void set(ShapeCollection &shapes, SetCollection &sets, std::istream &in = std::cin);
+  void show(ShapeCollection &shapes, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void showset(SetCollection &sets, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void frame(ShapeCollection &shapes, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void frameset(SetCollection &sets, std::istream &in = std::cin, std::ostream &out = std::cout);
+}
+
+#endif
