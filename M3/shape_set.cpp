@@ -59,3 +59,15 @@ abramov::rectangle_t abramov::ShapeSet::frameSet() const
   double y2 = y2s[y2s.size() - 1];
   return rectangle_t{ x1, y1, x2, y2 };
 }
+
+bool abramov::ShapeSet::isPointIn(double x, double y) const noexcept
+{
+  for (auto it = shapes.begin(); it != shapes.end(); ++it)
+  {
+    if (it->second->isPointIn(x, y))
+    {
+      return true;
+    }
+  }
+  return false;
+}

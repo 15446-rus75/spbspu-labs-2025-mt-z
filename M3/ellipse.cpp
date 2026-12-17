@@ -32,3 +32,8 @@ void abramov::Ellipse::rotate(double rad) noexcept
 {
   angle += rad;
 }
+
+bool abramov::Ellipse::isPointIn(double x, double y) const noexcept
+{
+  return (((this->x - x) * (this->x - x) / (r_x * r_x) + (this->y - y) * (y - this->y) / (r_y * r_y))) <= 1;
+}

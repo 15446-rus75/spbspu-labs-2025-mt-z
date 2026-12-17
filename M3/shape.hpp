@@ -21,6 +21,7 @@ namespace abramov
     virtual std::ostream &show(std::ostream &out = std::cout) const noexcept = 0;
     virtual rectangle_t frame() const noexcept = 0;
     virtual void rotate(double rad) noexcept = 0;
+    virtual bool isPointIn(double x, double y) const noexcept = 0;
   };
 }
 

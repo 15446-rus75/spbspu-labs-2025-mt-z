@@ -1,4 +1,5 @@
 #include "circle.hpp"
+#include <cmath>
 
 abramov::Circle::Circle(double r, double x, double y):
   r(r),
@@ -19,4 +20,9 @@ abramov::rectangle_t abramov::Circle::frame() const noexcept
 
 void abramov::Circle::rotate([[maybe_unused]] double rad) noexcept
 {
+}
+
+bool abramov::Circle::isPointIn(double x, double y) const noexcept
+{
+  return std::sqrt((this->x - x) * (this->x - x) + (this->y - y) * (this->y - y)) <= r;
 }

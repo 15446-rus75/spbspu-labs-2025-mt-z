@@ -11,6 +11,7 @@ namespace abramov
     std::ostream &show(std::ostream &out = std::cout) const noexcept override;
     rectangle_t frame() const noexcept override;
     void rotate(double rad) noexcept override;
+    bool isPointIn(double x, double y) const noexcept override;
   private:
     double r_x;
     double r_y;

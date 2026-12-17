@@ -14,6 +14,7 @@ namespace abramov
     Shape *getShape(const std::string &name);
     std::ostream &showSet(std::ostream &out = std::cout) const noexcept;
     rectangle_t frameSet() const;
+    bool isPointIn(double x, double y) const noexcept;
   private:
     std::unordered_map< std::string, Shape* > shapes;
   };
