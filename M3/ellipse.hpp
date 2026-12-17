@@ -1,0 +1,23 @@
+#ifndef ELLIPSE_HPP
+#define ELLIPSE_HPP
+
+#include "shape.hpp"
+
+namespace abramov
+{
+  struct Ellipse final: Shape
+  {
+    Ellipse(double r_x, double r_y, double x, double y);
+    std::ostream &show(std::ostream &out = std::cout) const noexcept override;
+    rectangle_t frame() const noexcept override;
+    void rotate(double rad) noexcept override;
+  private:
+    double r_x;
+    double r_y;
+    double x;
+    double y;
+    double angle;
+  };
+}
+
+#endif
