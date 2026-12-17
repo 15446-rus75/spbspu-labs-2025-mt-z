@@ -1,0 +1,22 @@
+#ifndef SHAPE_SET_HPP
+#define SHAPE_SET_HPP
+
+#include <string>
+#include <iostream>
+#include <unordered_map>
+#include "shape.hpp"
+
+namespace abramov
+{
+  struct ShapeSet
+  {
+    void addShape(const std::string &name, Shape *shape);
+    Shape *getShape(const std::string &name);
+    std::ostream &showSet(std::ostream &out = std::cout) const noexcept;
+    rectangle_t frameSet() const;
+  private:
+    std::unordered_map< std::string, Shape* > shapes;
+  };
+}
+
+#endif
