@@ -44,3 +44,12 @@ abramov::ShapeSet abramov::SetCollection::getSet(const std::string &name)
   }
   return it->second;
 }
+
+bool abramov::SetCollection::find(const std::string &name) const
+{
+  if (sets.find(name) == sets.end())
+  {
+    return false;
+  }
+  return true;
+}

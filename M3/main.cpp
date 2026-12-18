@@ -3,9 +3,12 @@
 #include "commands.hpp"
 #include "process.hpp"
 
-int main()
+int main(int argc, char **argv)
 {
   using namespace abramov;
+
+  if (argc > 1)
+  {}
 
   ShapeCollection shapes{};
   SetCollection sets{};

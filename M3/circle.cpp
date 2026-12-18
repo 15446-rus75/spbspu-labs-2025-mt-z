@@ -26,3 +26,13 @@ bool abramov::Circle::isPointIn(double x, double y) const noexcept
 {
   return std::sqrt((this->x - x) * (this->x - x) + (this->y - y) * (this->y - y)) <= r;
 }
+
+char abramov::Circle::flag() const noexcept
+{
+  return 0;
+}
+
+std::vector< double > abramov::Circle::serialize() const
+{
+  return std::vector< double >{ r, x, y };
+}

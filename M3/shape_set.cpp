@@ -2,6 +2,16 @@
 #include <vector>
 #include <algorithm>
 
+auto abramov::ShapeSet::cbegin() const -> decltype(std::declval< const std::unordered_map< std::string, Shape* > >().cbegin())
+{
+  return shapes.cbegin();
+}
+
+auto abramov::ShapeSet::cend() const -> decltype(std::declval< const std::unordered_map< std::string, Shape* > >().cend())
+{
+  return shapes.cend();
+}
+
 void abramov::ShapeSet::addShape(const std::string &name, Shape *shape)
 {
   if (!shapes.insert({ name, shape }).second)

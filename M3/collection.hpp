@@ -20,6 +20,7 @@ namespace abramov
   {
     void addSet(const std::string &name, const ShapeSet &set);
     ShapeSet getSet(const std::string &name);
+    bool find(const std::string &name) const;
   private:
     std::unordered_map< std::string, ShapeSet > sets;
   };

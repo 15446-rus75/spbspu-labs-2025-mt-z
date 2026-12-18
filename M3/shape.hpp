@@ -1,6 +1,7 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
+#include <vector>
 #include <iostream>
 
 namespace abramov
@@ -22,6 +23,8 @@ namespace abramov
     virtual rectangle_t frame() const noexcept = 0;
     virtual void rotate(double rad) noexcept = 0;
     virtual bool isPointIn(double x, double y) const noexcept = 0;
+    virtual char flag() const noexcept = 0;
+    virtual std::vector< double > serialize() const = 0;
   };
 }
 

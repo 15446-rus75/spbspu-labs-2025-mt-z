@@ -12,6 +12,8 @@ namespace abramov
     rectangle_t frame() const noexcept override;
     void rotate(double rad) noexcept override;
     bool isPointIn(double x, double y) const noexcept override;
+    char flag() const noexcept override;
+    std::vector< double > serialize() const override;
   private:
     double r_x;
     double r_y;

@@ -37,3 +37,13 @@ bool abramov::Ellipse::isPointIn(double x, double y) const noexcept
 {
   return (((this->x - x) * (this->x - x) / (r_x * r_x) + (this->y - y) * (y - this->y) / (r_y * r_y))) <= 1;
 }
+
+char abramov::Ellipse::flag() const noexcept
+{
+  return 1;
+}
+
+std::vector< double > abramov::Ellipse::serialize() const
+{
+  return std::vector< double >{ r_x, r_y, x, y, angle };
+}

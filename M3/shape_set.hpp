@@ -10,6 +10,8 @@ namespace abramov
 {
   struct ShapeSet
   {
+    auto cbegin() const -> decltype(std::declval< const std::unordered_map< std::string, Shape* > >().cbegin());
+    auto cend() const -> decltype(std::declval< const std::unordered_map< std::string, Shape* > >().cend());
     void addShape(const std::string &name, Shape *shape);
     Shape *getShape(const std::string &name);
     std::ostream &showSet(std::ostream &out = std::cout) const noexcept;
