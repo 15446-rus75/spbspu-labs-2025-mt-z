@@ -154,3 +154,15 @@ void abramov::rotate(ShapeCollection &shapes, std::istream &in)
   }
   shape->rotate(ksi);
 }
+
+void abramov::spawn(ProcessManager &man, std::istream &in)
+{
+  std::string name;
+  long long int seed;
+  in >> name >> seed;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  man.spawnProcess(name, seed);
+}

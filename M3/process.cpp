@@ -78,7 +78,7 @@ void abramov::ProcessManager::spawnProcess(const std::string &proc_name, long lo
   }
   else if (pid == 0)
   {
-    execl("program", buff1, buff2, buff3);
+    execl("./program", "./program", buff1, buff2, buff3, NULL);
   }
   else
   {

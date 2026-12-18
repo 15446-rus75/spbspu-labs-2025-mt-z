@@ -7,7 +7,7 @@ namespace abramov
 {
   struct Ellipse final: Shape
   {
-    Ellipse(double r_x, double r_y, double x, double y);
+    Ellipse(double r_x, double r_y, double x, double y, double angle = 0);
     std::ostream &show(std::ostream &out = std::cout) const noexcept override;
     rectangle_t frame() const noexcept override;
     void rotate(double rad) noexcept override;

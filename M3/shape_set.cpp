@@ -1,6 +1,9 @@
 #include "shape_set.hpp"
 #include <vector>
+#include <cstring>
 #include <algorithm>
+#include "circle.hpp"
+#include "ellipse.hpp"
 
 auto abramov::ShapeSet::cbegin() const -> decltype(std::declval< const std::unordered_map< std::string, Shape* > >().cbegin())
 {
@@ -80,4 +83,110 @@ bool abramov::ShapeSet::isPointIn(double x, double y) const noexcept
     }
   }
   return false;
+}
+
+abramov::ShapeSet abramov::ShapeSet::deserialization(const char *buffer, size_t &threads, size_t &tries)
+{
+  if (!buffer)
+  {
+    throw std::logic_error("Null buffer");
+  }
+  uint64_t buff_size = 0;
+  uint64_t off = 0;
+  memcpy(&buff_size, buffer, sizeof(uint64_t));
+  off += sizeof(uint64_t);
+  if (buff_size < 20)
+  {
+    throw std::logic_error("Invalid buffer");
+  }
+  uint64_t count = 0;
+  memcpy(&count, buffer + off, sizeof(uint64_t));
+  off += sizeof(uint64_t);
+
+  ShapeSet set{};
+  for (uint64_t i = 0; i < count; ++i)
+  {
+    char flag;
+    memcpy(&flag, buffer + off, sizeof(char));
+    off += sizeof(char);
+    if (flag == 0)
+    {
+      double r;
+      double x;
+      double y;
+      memcpy(&x, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&y, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&r, buffer + off, sizeof(double));
+      off += sizeof(double);
+      Circle *circ = nullptr;
+      try
+      {
+        circ = new Circle(r, x, y);
+      }
+      catch (const std::bad_alloc &)
+      {
+        set.clear();
+        throw;
+      }
+      try
+      {
+        set.addShape(std::to_string(i), circ);
+      }
+      catch (const std::exception &)
+      {
+        delete circ;
+        set.clear();
+      }
+    }
+    else
+    {
+      double r_x;
+      double r_y;
+      double x;
+      double y;
+      double angle;
+      memcpy(&r_x, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&r_y, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&x, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&y, buffer + off, sizeof(double));
+      off += sizeof(double);
+      memcpy(&angle, buffer + off, sizeof(double));
+      off += sizeof(double);
+      Ellipse *el = nullptr;
+      try
+      {
+        el = new Ellipse(r_x, r_y, x, y, angle);
+      }
+      catch (const std::bad_alloc &)
+      {
+        set.clear();
+        throw;
+      }
+      try
+      {
+        set.addShape(std::to_string(i), el);
+      }
+      catch (const std::exception &)
+      {
+        delete el;
+        throw;
+      }
+    }
+  }
+  memcpy(&threads, buffer + off, sizeof(size_t));
+  memcpy(&tries, buffer + off, sizeof(size_t));
+  return set;
+}
+
+void abramov::ShapeSet::clear() noexcept
+{
+  for (auto it = cbegin(); it != cend(); ++it)
+  {
+    delete it->second;
+  }
 }

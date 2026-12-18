@@ -1,12 +1,12 @@
 #include "ellipse.hpp"
 #include <cmath>
 
-abramov::Ellipse::Ellipse(double r_x, double r_y, double x, double y):
+abramov::Ellipse::Ellipse(double r_x, double r_y, double x, double y, double angle):
   r_x(r_x),
   r_y(r_y),
   x(x),
   y(y),
-  angle(0.0)
+  angle(angle)
 {}
 
 std::ostream &abramov::Ellipse::show(std::ostream &out) const noexcept

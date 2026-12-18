@@ -2,6 +2,7 @@
 #define IOUTILS_HPP
 
 #include <iostream>
+#include "process.hpp"
 #include "collection.hpp"
 
 namespace abramov
@@ -14,6 +15,7 @@ namespace abramov
   void frameset(SetCollection &sets, std::istream &in = std::cin, std::ostream &out = std::cout);
   void ellipse(ShapeCollection &shapes, std::istream &in = std::cin);
   void rotate(ShapeCollection &shapes, std::istream &in = std::cin);
+  void spawn(ProcessManager &man, std::istream &in = std::cin);
 }
 
 #endif

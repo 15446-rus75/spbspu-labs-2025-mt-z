@@ -17,8 +17,11 @@ namespace abramov
     std::ostream &showSet(std::ostream &out = std::cout) const noexcept;
     rectangle_t frameSet() const;
     bool isPointIn(double x, double y) const noexcept;
+    static ShapeSet deserialization(const char *buffer, size_t &threads, size_t &tries);
   private:
     std::unordered_map< std::string, Shape* > shapes;
+
+    void clear() noexcept;
   };
 }
 

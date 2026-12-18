@@ -1,7 +1,7 @@
 #include "commands.hpp"
 #include "ioutils.hpp"
 
-void abramov::getCommands(CommandTable &table, ShapeCollection &shapes, SetCollection &sets, std::istream &in, std::ostream &out)
+void abramov::getCommands(CommandTable &table, ShapeCollection &shapes, SetCollection &sets, std::istream &in, std::ostream &out, ProcessManager &man)
 {
   table["circle"] = std::bind(circle, std::ref(shapes), std::ref(in));
   table["set"] = std::bind(set, std::ref(shapes), std::ref(sets), std::ref(in));
@@ -11,4 +11,5 @@ void abramov::getCommands(CommandTable &table, ShapeCollection &shapes, SetColle
   table["frameset"] = std::bind(frameset, std::ref(sets), std::ref(in), std::ref(out));
   table["ellipse"] = std::bind(ellipse, std::ref(shapes), std::ref(in));
   table["rotate"] = std::bind(rotate, std::ref(shapes), std::ref(in));
+  table["spawn"] = std::bind(spawn, std::ref(man), std::ref(in));
 }
