@@ -166,3 +166,18 @@ void abramov::spawn(ProcessManager &man, std::istream &in)
   }
   man.spawnProcess(name, seed);
 }
+
+void abramov::area_on(ProcessManager &man, std::istream &in)
+{
+  std::string proc_name;
+  std::string calc_name;
+  std::string set_name;
+  size_t threads;
+  size_t tries;
+  in >> proc_name >> calc_name >> set_name >> threads >> tries;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  man.sendCalc(proc_name, calc_name, set_name, threads, tries);
+}

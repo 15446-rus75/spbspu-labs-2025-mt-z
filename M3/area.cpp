@@ -43,7 +43,7 @@ double abramov::getSetArea(const ShapeSet &set, size_t threads, size_t tries, lo
   size_t i = 0;
   for (; i < threads - 1; ++i)
   {
-    ths.emplace_back(getInAllPoints, set, per_th, seed, ins.begin() + i, alls.begin() + i);
+    ths.emplace_back(getInAllPoints, set, per_th, seed + i, ins.begin() + i, alls.begin() + i);
   }
   getInAllPoints(set, per_th, seed, ins.begin() + i, alls.begin() + i);
   for (auto &&th: ths)

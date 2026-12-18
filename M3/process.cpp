@@ -173,4 +173,5 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
   info.threads = threads;
   info.tries = tries;
   info.busy = true;
+  delete[] buffer;
 }

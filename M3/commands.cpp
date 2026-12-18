@@ -12,4 +12,5 @@ void abramov::getCommands(CommandTable &table, ShapeCollection &shapes, SetColle
   table["ellipse"] = std::bind(ellipse, std::ref(shapes), std::ref(in));
   table["rotate"] = std::bind(rotate, std::ref(shapes), std::ref(in));
   table["spawn"] = std::bind(spawn, std::ref(man), std::ref(in));
+  table["area-on"] = std::bind(area_on, std::ref(man), std::ref(in));
 }

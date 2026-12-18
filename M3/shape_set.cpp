@@ -85,7 +85,7 @@ bool abramov::ShapeSet::isPointIn(double x, double y) const noexcept
   return false;
 }
 
-abramov::ShapeSet abramov::ShapeSet::deserialization(const char *buffer, size_t &threads, size_t &tries)
+abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &threads, size_t &tries)
 {
   if (!buffer)
   {
@@ -114,11 +114,11 @@ abramov::ShapeSet abramov::ShapeSet::deserialization(const char *buffer, size_t 
       double r;
       double x;
       double y;
+      memcpy(&r, buffer + off, sizeof(double));
+      off += sizeof(double);
       memcpy(&x, buffer + off, sizeof(double));
       off += sizeof(double);
       memcpy(&y, buffer + off, sizeof(double));
-      off += sizeof(double);
-      memcpy(&r, buffer + off, sizeof(double));
       off += sizeof(double);
       Circle *circ = nullptr;
       try
@@ -179,6 +179,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialization(const char *buffer, size_t 
     }
   }
   memcpy(&threads, buffer + off, sizeof(size_t));
+  off += sizeof(size_t);
   memcpy(&tries, buffer + off, sizeof(size_t));
   return set;
 }

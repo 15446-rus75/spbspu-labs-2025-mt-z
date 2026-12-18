@@ -16,6 +16,7 @@ namespace abramov
   void ellipse(ShapeCollection &shapes, std::istream &in = std::cin);
   void rotate(ShapeCollection &shapes, std::istream &in = std::cin);
   void spawn(ProcessManager &man, std::istream &in = std::cin);
+  void area_on(ProcessManager &man, std::istream &in = std::cin);
 }
 
 #endif
