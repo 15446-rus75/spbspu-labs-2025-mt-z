@@ -17,7 +17,10 @@ namespace abramov
   void rotate(ShapeCollection &shapes, std::istream &in = std::cin);
   void spawn(ProcessManager &man, std::istream &in = std::cin);
   void area_on(ProcessManager &man, std::istream &in = std::cin);
+  void status(ProcessManager &man, std::istream &in = std::cin, std::ostream &out = std::cout);
   void wait(ProcessManager &man, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void timeout(ProcessManager &man, std::istream &in = std::cin, std::ostream &out = std::cout);
+  void kill(ProcessManager &man, std::istream &in = std::cin);
 }
 
 #endif

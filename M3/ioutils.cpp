@@ -182,6 +182,25 @@ void abramov::area_on(ProcessManager &man, std::istream &in)
   man.sendCalc(proc_name, calc_name, set_name, threads, tries);
 }
 
+void abramov::status(ProcessManager &man, std::istream &in, std::ostream &out)
+{
+  std::string name;
+  in >> name;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  process_status_t res = man.getStatus(name);
+  if (!res.ready)
+  {
+    out << res.proc_name << " <IN PROGRESS>" << '\n';
+  }
+  else
+  {
+    out << res.proc_name << ' ' << res.time << ' ' << res.area << '\n';
+  }
+}
+
 void abramov::wait(ProcessManager &man, std::istream &in, std::ostream &out)
 {
   std::string name;
@@ -192,4 +211,37 @@ void abramov::wait(ProcessManager &man, std::istream &in, std::ostream &out)
   }
   process_status_t res = man.waitProcess(name);
   out << res.proc_name << ' ' << res.time << ' ' << res.area << '\n';
+}
+
+void abramov::timeout(ProcessManager &man, std::istream &in, std::ostream &out)
+{
+  std::string name;
+  std::chrono::milliseconds time{};
+  int t;
+  in >> name >> t;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  time = std::chrono::milliseconds(t);
+  process_status_t res = man.timeoutProcess(name, time);
+  if (!res.ready)
+  {
+    out << res.proc_name << " <IN PROGRESS>" << '\n';
+  }
+  else
+  {
+    out << res.proc_name << ' ' << res.time << ' ' << res.area << '\n';
+  }
+}
+
+void abramov::kill(ProcessManager &man, std::istream &in)
+{
+  std::string name;
+  in >> name;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  man.killProcess(name);
 }

@@ -1,4 +1,5 @@
 #include "process.hpp"
+#include <poll.h>
 #include <cstring>
 #include <charconv>
 #include <signal.h>
@@ -176,6 +177,11 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
   delete[] buffer;
 }
 
+abramov::process_status_t abramov::ProcessManager::getStatus(const std::string &calc_name)
+{
+  return timeoutProcess(calc_name, std::chrono::milliseconds(0));
+}
+
 abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string &calc_name)
 {
   auto it = calcs.find(calc_name);
@@ -214,4 +220,57 @@ abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string
   res.area = area;
   res.ready = true;
   return res;
+}
+
+abramov::process_status_t abramov::ProcessManager::timeoutProcess(const std::string &calc_name, std::chrono::milliseconds time)
+{
+  auto it = calcs.find(calc_name);
+  if (it == calcs.end())
+  {
+    throw std::logic_error("There is no such calculation");
+  }
+  process_t &info = processes.find(it->second)->second;
+  int fd = info.pipe_fds_read_write[0];
+  struct pollfd pfd;
+  pfd.fd = fd;
+  pfd.events = POLLIN;
+  pfd.revents = 0;
+  int ret = poll(&pfd, 1, static_cast< int >(time.count()));
+  if (ret < 0)
+  {
+    throw std::runtime_error("Unexpected error");
+  }
+  else if (ret == 0)
+  {
+    process_status_t info;
+    info.proc_name = it->second;
+    info.time = std::chrono::milliseconds{};
+    info.area = 0;
+    info.ready = false;
+    return info;
+  }
+  else
+  {
+    if (pfd.revents & POLLHUP)
+    {
+      throw std::runtime_error("Unexpected error");
+    }
+    if (pfd.revents & (POLLIN | POLLRDNORM))
+    {
+      return waitProcess(calc_name);
+    }
+  }
+  return process_status_t{ .ready = false };
+}
+
+void abramov::ProcessManager::killProcess(const std::string &proc_name)
+{
+  auto it = processes.find(proc_name);
+  if (it == processes.end())
+  {
+    throw std::logic_error("There is no such process");
+  }
+  pid_t pid = it->second.pid;
+  //TODO
+  kill(pid, SIGUSR2);
 }
