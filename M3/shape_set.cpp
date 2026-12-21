@@ -1,5 +1,6 @@
 #include "shape_set.hpp"
 #include <vector>
+#include <cstdint>
 #include <cstring>
 #include <algorithm>
 #include "circle.hpp"

@@ -167,11 +167,51 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
     kill(pid, SIGUSR2);
     throw std::logic_error("Error while sending data");
   }
-  calcs.insert({ calc_name, set_name });
+  calcs.insert({ calc_name, proc_name });
   info.calc_name = calc_name;
   info.set_name = set_name;
   info.threads = threads;
   info.tries = tries;
   info.busy = true;
   delete[] buffer;
+}
+
+abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string &calc_name)
+{
+  auto it = calcs.find(calc_name);
+  if (it == calcs.end())
+  {
+    throw std::logic_error("There is no such calculation");
+  }
+  process_t &info = processes.find(it->second)->second;
+  int fd = info.pipe_fds_read_write[0];
+  size_t count = sizeof(double) + sizeof(int64_t);
+  char buffer[count];
+  size_t bytes = 0;
+  while (bytes < count)
+  {
+    if (ssize_t ret = read(fd, buffer + bytes, count - bytes); ret <= 0)
+    {
+      if (errno == EINTR && ret < 0)
+      {
+        continue;
+      }
+      throw std::runtime_error("Unexpected error");
+    }
+    else
+    {
+      bytes += ret;
+    }
+  }
+  kill(info.pid, SIGUSR1);
+  double area;
+  memcpy(&area, buffer, sizeof(double));
+  int64_t time;
+  memcpy(&time, buffer + sizeof(double), sizeof(int64_t));
+  process_status_t res{};
+  res.proc_name = it->second;
+  res.time = static_cast< std::chrono::milliseconds >(time);
+  res.area = area;
+  res.ready = true;
+  return res;
 }

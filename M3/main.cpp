@@ -1,8 +1,7 @@
-#include <chrono>
 #include <limits>
-#include <thread>
 #include <iostream>
 #include "area.hpp"
+#include "child.hpp"
 #include "commands.hpp"
 #include "message.hpp"
 #include "process.hpp"
@@ -13,35 +12,12 @@ int main(int argc, char **argv)
 
   if (argc == 4)
   {
-    std::this_thread::sleep_for(std::chrono::seconds(10));
     int fd_read = std::atoi(argv[1]);
     int fd_write = std::atoi(argv[2]);
     long long int seed = std::atoll(argv[3]);
-    char *msgptr = nullptr;
-    ShapeSet set{};
-    if (getMessage(fd_read, &msgptr) < 0)
-    {
-      //TODO
-      return 2;
-    }
-    try
-    {
-      size_t threads;
-      size_t tries;
-      set = ShapeSet::deserialize(msgptr, threads, tries);
-      double area = getSetArea(set, threads, tries, seed);
-      std::cout << area << '\n';
-      set.clear();
-      delete[] msgptr;
-      return 0;
-    }
-    catch (const std::exception &)
-    {
-      //TODO
-      set.clear();
-      delete[] msgptr;
-      return 2;
-    }
+    area_processing(fd_read, fd_write, seed);
+    close(fd_read);
+    close(fd_write);
     return 0;
   }
 

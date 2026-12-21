@@ -181,3 +181,15 @@ void abramov::area_on(ProcessManager &man, std::istream &in)
   }
   man.sendCalc(proc_name, calc_name, set_name, threads, tries);
 }
+
+void abramov::wait(ProcessManager &man, std::istream &in, std::ostream &out)
+{
+  std::string name;
+  in >> name;
+  if (!in)
+  {
+    throw std::logic_error("Invalid input");
+  }
+  process_status_t res = man.waitProcess(name);
+  out << res.proc_name << ' ' << res.time << ' ' << res.area << '\n';
+}
