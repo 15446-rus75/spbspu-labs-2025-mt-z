@@ -26,4 +26,5 @@ void abramov::normal_handler(int sig)
 
 void abramov::critical_handler(int sig)
 {
+  _exit(2);
 }

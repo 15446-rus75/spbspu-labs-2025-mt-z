@@ -11,6 +11,10 @@ abramov::ShapeCollection::~ShapeCollection() noexcept
 
 void abramov::ShapeCollection::addShape(const std::string &name, Shape *shape)
 {
+  if (!shape)
+  {
+    throw std::logic_error("Null shape");
+  }
   if (!shapes.insert({ name, shape }).second)
   {
     throw std::logic_error("Can not add shape");
@@ -35,7 +39,7 @@ void abramov::SetCollection::addSet(const std::string &name, const ShapeSet &set
   }
 }
 
-abramov::ShapeSet abramov::SetCollection::getSet(const std::string &name)
+abramov::ShapeSet &abramov::SetCollection::getSet(const std::string &name)
 {
   auto it = sets.find(name);
   if (it == sets.end())

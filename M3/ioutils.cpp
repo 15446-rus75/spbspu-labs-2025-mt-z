@@ -45,7 +45,12 @@ void abramov::set(ShapeCollection &shapes, SetCollection &sets, std::istream &in
   {
     std::string shape_name;
     in >> shape_name;
-    set.addShape(shape_name, shapes.getShape(shape_name));
+    Shape *ptr = shapes.getShape(shape_name);
+    if (!ptr)
+    {
+      throw std::logic_error("There is no such shape");
+    }
+    set.addShape(shape_name, ptr);
   }
   if (!in)
   {
@@ -121,7 +126,7 @@ void abramov::ellipse(ShapeCollection &shapes, std::istream &in)
   double r_y;
   double x;
   double y;
-  std::cin >> r_x >> r_y >> x >> y;
+  in >> r_x >> r_y >> x >> y;
   if (!in)
   {
     throw std::logic_error("Invalid ellipse");
@@ -163,6 +168,10 @@ void abramov::spawn(ProcessManager &man, std::istream &in)
   if (!in)
   {
     throw std::logic_error("Invalid input");
+  }
+  if (seed <= 0)
+  {
+    throw std::logic_error("Seed must be positive");
   }
   man.spawnProcess(name, seed);
 }
@@ -222,6 +231,10 @@ void abramov::timeout(ProcessManager &man, std::istream &in, std::ostream &out)
   if (!in)
   {
     throw std::logic_error("Invalid input");
+  }
+  if (t <= 0)
+  {
+    throw std::logic_error("Time must be non-negative");
   }
   time = std::chrono::milliseconds(t);
   process_status_t res = man.timeoutProcess(name, time);

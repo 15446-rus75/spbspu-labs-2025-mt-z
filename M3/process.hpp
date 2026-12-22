@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <sys/types.h>
+#include <unordered_map>
 #include "collection.hpp"
 
 namespace abramov
@@ -24,15 +25,16 @@ namespace abramov
 
   struct process_status_t
   {
-    std::string proc_name;
-    std::chrono::milliseconds time;
-    double area;
-    bool ready;
+    std::string proc_name = {};
+    std::chrono::milliseconds time = {};
+    double area = 0.0;
+    bool ready = false;
   };
 
   struct ProcessManager
   {
     ProcessManager(SetCollection &sets);
+    ~ProcessManager() noexcept;
     void spawnProcess(const std::string &proc_name, long long int seed);
     void sendCalc(const std::string &proc_name, const std::string &calc_name, const std::string &set_name, size_t threads, size_t tries);
     process_status_t getStatus(const std::string &calc_name);

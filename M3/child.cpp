@@ -15,7 +15,9 @@ void abramov::area_processing(int fd_read, int fd_write, long long int seed)
   if (getMessage(fd_read, &msgptr) < 0)
   {
     //TODO
-    std::exit(2);
+    close(fd_read);
+    close(fd_write);
+    _exit(2);
   }
   try
   {
@@ -25,6 +27,7 @@ void abramov::area_processing(int fd_read, int fd_write, long long int seed)
     double area = getSetArea(set, threads, tries, seed);
     set.clear();
     delete[] msgptr;
+    msgptr = nullptr;
     size_t count = sizeof(double);
     size_t bytes = 0;
     while (bytes < count)
@@ -35,7 +38,7 @@ void abramov::area_processing(int fd_read, int fd_write, long long int seed)
         {
           continue;
         }
-        std::exit(2);
+        _exit(2);
       }
       else
       {
@@ -55,7 +58,7 @@ void abramov::area_processing(int fd_read, int fd_write, long long int seed)
         {
           continue;
         }
-        std::exit(2);
+        _exit(2);
       }
       else
       {
@@ -74,6 +77,6 @@ void abramov::area_processing(int fd_read, int fd_write, long long int seed)
     //TODO
     set.clear();
     delete[] msgptr;
-    std::exit(2);
+    _exit(2);
   }
 }

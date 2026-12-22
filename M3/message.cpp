@@ -13,7 +13,7 @@ ssize_t abramov::sendMessage(int fd, const char *msgptr)
 
   uint64_t count = 0;
   memcpy(&count, msgptr, sizeof(uint64_t));
-  if (count < 9)
+  if (count < 32)
   {
     return -1;
   }
@@ -62,7 +62,7 @@ ssize_t abramov::getMessage(int fd, char **msgptr)
     }
   }
 
-  if (count < 9)
+  if (count < 32)
   {
     return -1;
   }
@@ -85,6 +85,7 @@ ssize_t abramov::getMessage(int fd, char **msgptr)
       bytes += ret;
     }
   }
+
   *msgptr = buf;
   return static_cast< ssize_t >(bytes);
 }

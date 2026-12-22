@@ -7,7 +7,12 @@ abramov::Ellipse::Ellipse(double r_x, double r_y, double x, double y, double ang
   x(x),
   y(y),
   angle(angle)
-{}
+{
+  if (r_x <= 0 || r_y <= 0)
+  {
+    throw std::logic_error("Radius must be positive");
+  }
+}
 
 std::ostream &abramov::Ellipse::show(std::ostream &out) const noexcept
 {
@@ -35,7 +40,11 @@ void abramov::Ellipse::rotate(double rad) noexcept
 
 bool abramov::Ellipse::isPointIn(double x, double y) const noexcept
 {
-  return (((this->x - x) * (this->x - x) / (r_x * r_x) + (this->y - y) * (y - this->y) / (r_y * r_y))) <= 1;
+  double cos_a = std::cos(-angle);
+  double sin_a = std::sin(-angle);
+  double rx = (this->x - x) * cos_a - (this->y - y) * sin_a;
+  double ry = (this->x - x) * sin_a + (this->y - y) * cos_a;
+  return (rx * rx) / (r_x * r_x) + (ry * ry) / (r_y * r_y) <= 1;
 }
 
 char abramov::Ellipse::flag() const noexcept

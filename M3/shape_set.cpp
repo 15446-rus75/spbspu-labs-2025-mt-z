@@ -18,6 +18,10 @@ auto abramov::ShapeSet::cend() const -> decltype(std::declval< const std::unorde
 
 void abramov::ShapeSet::addShape(const std::string &name, Shape *shape)
 {
+  if (!shape)
+  {
+    throw std::logic_error("Null shape");
+  }
   if (!shapes.insert({ name, shape }).second)
   {
     throw std::logic_error("Can not add shape to set");
@@ -46,6 +50,11 @@ std::ostream &abramov::ShapeSet::showSet(std::ostream &out) const noexcept
 
 abramov::rectangle_t abramov::ShapeSet::frameSet() const
 {
+  if (shapes.empty())
+  {
+    throw std::logic_error("Set is empty");
+  }
+
   std::vector< double > x1s;
   std::vector< double > y1s;
   std::vector< double > x2s;
@@ -96,7 +105,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &thr
   uint64_t off = 0;
   memcpy(&buff_size, buffer, sizeof(uint64_t));
   off += sizeof(uint64_t);
-  if (buff_size < 20)
+  if (buff_size < 32)
   {
     throw std::logic_error("Invalid buffer");
   }
@@ -126,7 +135,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &thr
       {
         circ = new Circle(r, x, y);
       }
-      catch (const std::bad_alloc &)
+      catch (const std::exception &)
       {
         set.clear();
         throw;
@@ -139,6 +148,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &thr
       {
         delete circ;
         set.clear();
+        throw;
       }
     }
     else
@@ -163,7 +173,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &thr
       {
         el = new Ellipse(r_x, r_y, x, y, angle);
       }
-      catch (const std::bad_alloc &)
+      catch (const std::exception &)
       {
         set.clear();
         throw;
@@ -174,6 +184,7 @@ abramov::ShapeSet abramov::ShapeSet::deserialize(const char *buffer, size_t &thr
       }
       catch (const std::exception &)
       {
+        set.clear();
         delete el;
         throw;
       }
@@ -191,4 +202,5 @@ void abramov::ShapeSet::clear() noexcept
   {
     delete it->second;
   }
+  shapes.clear();
 }

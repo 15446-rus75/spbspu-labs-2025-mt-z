@@ -4,11 +4,24 @@
 #include <charconv>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/wait.h>
 #include "message.hpp"
 
 abramov::ProcessManager::ProcessManager(SetCollection &sets):
   sets(sets)
 {}
+
+abramov::ProcessManager::~ProcessManager() noexcept
+{
+  for (auto it = processes.begin(); it != processes.end(); ++it)
+  {
+    pid_t pid = it->second.pid;
+    kill(pid, SIGKILL);
+    waitpid(pid, nullptr, 0);
+    close(it->second.pipe_fds_write_read[1]);
+    close(it->second.pipe_fds_read_write[0]);
+  }
+}
 
 void abramov::ProcessManager::spawnProcess(const std::string &proc_name, long long int seed)
 {
@@ -79,16 +92,22 @@ void abramov::ProcessManager::spawnProcess(const std::string &proc_name, long lo
   }
   else if (pid == 0)
   {
+    close(pipe_fds_write_read[1]);
+    close(pipe_fds_read_write[0]);
     execl("./program", "./program", buff1, buff2, buff3, NULL);
+    _exit(2);
   }
   else
   {
+    close(pipe_fds_write_read[0]);
+    close(pipe_fds_read_write[1]);
+
     proc_info.pid = pid;
     proc_info.seed = seed;
-    proc_info.pipe_fds_write_read[0] = pipe_fds_write_read[0];
+    proc_info.pipe_fds_write_read[0] = -1;
     proc_info.pipe_fds_write_read[1] = pipe_fds_write_read[1];
     proc_info.pipe_fds_read_write[0] = pipe_fds_read_write[0];
-    proc_info.pipe_fds_read_write[1] = pipe_fds_read_write[1];
+    proc_info.pipe_fds_read_write[1] = -1;
     proc_info.busy = false;
   }
   if (!processes.insert({ proc_name, proc_info }).second)
@@ -139,17 +158,25 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
   memcpy(buffer + off, &count, sizeof(uint64_t));
   off += sizeof(uint64_t);
 
-  for (auto it = set.cbegin(); it != set.cend(); ++it)
+  try
   {
-    char flag = it->second->flag();
-    memcpy(buffer + off, &flag, sizeof(char));
-    off += sizeof(char);
-    std::vector< double > params = it->second->serialize();
-    for (size_t i = 0; i < params.size(); ++i)
+    for (auto it = set.cbegin(); it != set.cend(); ++it)
     {
-      memcpy(buffer + off, &params[i], sizeof(double));
-      off += sizeof(double);
+      char flag = it->second->flag();
+      memcpy(buffer + off, &flag, sizeof(char));
+      off += sizeof(char);
+      std::vector< double > params = it->second->serialize();
+      for (size_t i = 0; i < params.size(); ++i)
+      {
+        memcpy(buffer + off, &params[i], sizeof(double));
+        off += sizeof(double);
+      }
     }
+  }
+  catch (const std::exception &)
+  {
+    delete[] buffer;
+    throw;
   }
 
   memcpy(buffer + off, &threads, sizeof(size_t));
@@ -210,6 +237,7 @@ abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string
     }
   }
   kill(info.pid, SIGUSR1);
+  waitpid(info.pid, nullptr, 0);
   double area;
   memcpy(&area, buffer, sizeof(double));
   int64_t time;
@@ -219,6 +247,7 @@ abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string
   res.time = static_cast< std::chrono::milliseconds >(time);
   res.area = area;
   res.ready = true;
+  info.busy = false;
   return res;
 }
 
@@ -235,7 +264,11 @@ abramov::process_status_t abramov::ProcessManager::timeoutProcess(const std::str
   pfd.fd = fd;
   pfd.events = POLLIN;
   pfd.revents = 0;
-  int ret = poll(&pfd, 1, static_cast< int >(time.count()));
+  int ret;
+  do
+  {
+    ret = poll(&pfd, 1, static_cast< int >(time.count()));
+  } while (ret < 0 && errno == EINTR);
   if (ret < 0)
   {
     throw std::runtime_error("Unexpected error");
@@ -260,7 +293,7 @@ abramov::process_status_t abramov::ProcessManager::timeoutProcess(const std::str
       return waitProcess(calc_name);
     }
   }
-  return process_status_t{ .ready = false };
+  return process_status_t{ .proc_name = it->second, .ready = false };
 }
 
 void abramov::ProcessManager::killProcess(const std::string &proc_name)
@@ -270,7 +303,13 @@ void abramov::ProcessManager::killProcess(const std::string &proc_name)
   {
     throw std::logic_error("There is no such process");
   }
-  pid_t pid = it->second.pid;
+  process_t &info = it->second;
+  close(info.pipe_fds_write_read[1]);
+  close(info.pipe_fds_read_write[0]);
+  calcs.erase(info.calc_name);
+  processes.erase(it);
+  pid_t pid = info.pid;
   //TODO
   kill(pid, SIGUSR2);
+  waitpid(pid, nullptr, 0);
 }

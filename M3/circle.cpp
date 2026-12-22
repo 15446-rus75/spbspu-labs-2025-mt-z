@@ -5,7 +5,12 @@ abramov::Circle::Circle(double r, double x, double y):
   r(r),
   x(x),
   y(y)
-{}
+{
+  if (r <= 0)
+  {
+    throw std::logic_error("Radius must be positive");
+  }
+}
 
 std::ostream &abramov::Circle::show(std::ostream &out) const noexcept
 {
