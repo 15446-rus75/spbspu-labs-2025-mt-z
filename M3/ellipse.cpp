@@ -16,7 +16,7 @@ abramov::Ellipse::Ellipse(double r_x, double r_y, double x, double y, double ang
 
 std::ostream &abramov::Ellipse::show(std::ostream &out) const noexcept
 {
-  out << r_x << ' ' << r_y << ' ' << '(' << x << ' ' << y << ')';
+  out << r_x << ' ' << r_y << ' ' << '(' << x << ' ' << y << ')' << ' ' << angle;
   return out;
 }
 

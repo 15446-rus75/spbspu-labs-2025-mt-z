@@ -9,10 +9,17 @@
 
 abramov::ProcessManager::ProcessManager(SetCollection &sets):
   sets(sets)
-{}
+{
+  reader = std::thread([this]{ reader_loop(); });
+}
 
 abramov::ProcessManager::~ProcessManager() noexcept
 {
+  stop_reader.store(true);
+  if (reader.joinable())
+  {
+    reader.join();
+  }
   for (auto it = processes.begin(); it != processes.end(); ++it)
   {
     pid_t pid = it->second.pid;
@@ -108,7 +115,7 @@ void abramov::ProcessManager::spawnProcess(const std::string &proc_name, long lo
     proc_info.pipe_fds_write_read[1] = pipe_fds_write_read[1];
     proc_info.pipe_fds_read_write[0] = pipe_fds_read_write[0];
     proc_info.pipe_fds_read_write[1] = -1;
-    proc_info.busy = false;
+    proc_info.state = ProcState::Idle;
   }
   if (!processes.insert({ proc_name, proc_info }).second)
   {
@@ -127,13 +134,13 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
   {
     throw std::logic_error("Calculation already exist");
   }
-  if (processes.find(proc_name)->second.busy)
+  if (processes.find(proc_name)->second.state == ProcState::Busy)
   {
     //TODO
   }
 
   uint64_t buff_size = sizeof(uint64_t) * 2;
-  ShapeSet set = sets.getSet(set_name);
+  ShapeSet &set = sets.getSet(set_name);
   uint64_t count = 0;
   for (auto it = set.cbegin(); it != set.cend(); ++it)
   {
@@ -196,11 +203,11 @@ void abramov::ProcessManager::sendCalc(const std::string &proc_name, const std::
     throw std::logic_error("Error while sending data");
   }
   calcs.insert({ calc_name, proc_name });
-  info.calc_name = calc_name;
+  info.current_calc = calc_name;
   info.set_name = set_name;
   info.threads = threads;
   info.tries = tries;
-  info.busy = true;
+  info.state = ProcState::Busy;
   delete[] buffer;
 }
 
@@ -247,7 +254,7 @@ abramov::process_status_t abramov::ProcessManager::waitProcess(const std::string
   res.time = static_cast< std::chrono::milliseconds >(time);
   res.area = area;
   res.ready = true;
-  info.busy = false;
+  info.state = ProcState::Idle;
   return res;
 }
 
@@ -306,10 +313,46 @@ void abramov::ProcessManager::killProcess(const std::string &proc_name)
   process_t &info = it->second;
   close(info.pipe_fds_write_read[1]);
   close(info.pipe_fds_read_write[0]);
-  calcs.erase(info.calc_name);
+  calcs.erase(info.current_calc);
   processes.erase(it);
   pid_t pid = info.pid;
   //TODO
   kill(pid, SIGUSR2);
   waitpid(pid, nullptr, 0);
+}
+
+void abramov::ProcessManager::reader_loop()
+{
+  std::lock_guard guard(mtx);
+  while (!stop_reader.load())
+  {
+    for (auto it = processes.begin(); it != processes.end(); ++it)
+    {
+      int fd = it->second.pipe_fds_read_write[0];
+      if (fd >= 0)
+      {
+        struct pollfd pfd;
+        pfd.fd = fd;
+        pfd.events = POLLIN;
+        pfd.revents = 0;
+        int ret = poll(&pfd, 1, 100);
+        if (pfd.revents & POLLHUP)
+        {
+          handle_dead(it->first);
+        }
+        else if (pfd.revents & POLLIN)
+        {
+          handle_reader(it->first);
+        }
+      }
+    }
+  }
+}
+
+void abramov::ProcessManager::handle_reader(const std::string &proc_name)
+{
+}
+
+void abramov::ProcessManager::handle_dead(const std::string &proc_name)
+{
 }

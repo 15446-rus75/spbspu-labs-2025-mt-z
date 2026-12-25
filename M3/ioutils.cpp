@@ -84,7 +84,7 @@ void abramov::showset(SetCollection &sets, std::istream &in, std::ostream &out)
   {
     throw std::logic_error("Invalid input");
   }
-  ShapeSet set = sets.getSet(name);
+  ShapeSet &set = sets.getSet(name);
   set.showSet(out);
 }
 
@@ -113,7 +113,7 @@ void abramov::frameset(SetCollection &sets, std::istream &in, std::ostream &out)
   {
     throw std::logic_error("Invalid input");
   }
-  ShapeSet set = sets.getSet(name);
+  ShapeSet &set = sets.getSet(name);
   rectangle_t rect = set.frameSet();
   out << rect << '\n';
 }
@@ -226,13 +226,13 @@ void abramov::timeout(ProcessManager &man, std::istream &in, std::ostream &out)
 {
   std::string name;
   std::chrono::milliseconds time{};
-  int t;
+  long long int t;
   in >> name >> t;
   if (!in)
   {
     throw std::logic_error("Invalid input");
   }
-  if (t <= 0)
+  if (t < 0)
   {
     throw std::logic_error("Time must be non-negative");
   }

@@ -17,7 +17,10 @@ namespace
     {
       for (auto &t : v)
       {
-        t.join();
+        if (t.joinable())
+        {
+          t.join();
+        }
       }
     }
   };
